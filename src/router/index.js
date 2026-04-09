@@ -68,6 +68,38 @@ const routes = [
     component: () => import('../views/SubjectStatsDetail.vue'),
     meta: { requiresAuth: true }
   },
+  {
+    path: '/admin',
+    component: () => import('../views/admin/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+    children: [
+      {
+        path: '', // Correspond à /admin
+        name: 'AdminDashboard',
+        component: () => import('../views/admin/AdminDashboard.vue')
+      },
+      {
+        path: 'etudiants', // Correspond à /admin/etudiants
+        name: 'AdminStudents',
+        component: () => import('../views/admin/AdminStudents.vue')
+      },
+      {
+        path: 'enseignements', // Correspond à /admin/enseignements
+        name: 'AdminCourses',
+        component: () => import('../views/admin/AdminCourses.vue')
+      },
+      {
+        path: 'questionnaires', // Correspond à /admin/questionnaires
+        name: 'AdminForms',
+        component: () => import('../views/admin/AdminForms.vue')
+      },
+      {
+        path: 'periodes', // Correspond à /admin/periodes
+        name: 'AdminPeriods',
+        component: () => import('../views/admin/AdminPeriods.vue')
+      }
+    ]
+  },
   // Catch-all
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
@@ -81,9 +113,14 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = true; // Replace with real auth logic
+  const isAuthenticated = true; // Remplacer par ta logique réelle (ex: Pinia/Vuex)
+  const isAdmin = true; // Remplacer par ta logique de rôle réelle
+
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/login');
+  } else if (to.meta.requiresAdmin && !isAdmin) {
+    // Si l'utilisateur n'est pas admin, on le redirige vers son dashboard étudiant
+    next('/student');
   } else {
     next();
   }
